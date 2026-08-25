@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#090b0f">
+
+<title>ImageKit Pro — Ecrin Labs</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  background:#090b0f;
+  color:#f5f7fa;
+  font-family:Arial,sans-serif;
+}
+
+.app{
+  max-width:700px;
+  margin:auto;
+  min-height:100vh;
+}
+
+header{
+  padding:24px 20px 18px;
+  border-bottom:1px solid #1c2129;
+  background:#0d1015;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+.logo{
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#8cff5a,#38e89d);
+  color:#061009;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  font-weight:bold;
+}
+
+h1{
+  font-size:22px;
+  margin:0;
+}
+
+.sub{
+  color:#8c96a5;
+  font-size:12px;
+  margin-top:4px;
+}
+
+main{
+  padding:18px;
+}
+
+.upload{
+  border:1px dashed #3a4655;
+  background:#10141a;
+  border-radius:20px;
+  padding:30px 18px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.upload-icon{
+  font-size:40px;
+}
+
+.upload h2{
+  margin:12px 0 5px;
+  font-size:18px;
+}
+
+.upload p{
+  margin:0;
+  color:#8791a0;
+  font-size:13px;
+}
+
+input[type=file]{
+  display:none;
+}
+
+.preview-box{
+  display:none;
+  margin-top:16px;
+  background:#10141a;
+  border:1px solid #202630;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.preview-box img{
+  display:block;
+  width:100%;
+  max-height:400px;
+  object-fit:contain;
+  background:#080a0d;
+}
+
+.info{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 14px;
+  font-size:12px;
+  color:#98a2b1;
+}
+
+.card{
+  margin-top:16px;
+  padding:18px;
+  border-radius:20px;
+  background:#10141a;
+  border:1px solid #202630;
+}
+
+.card h3{
+  margin:0 0 16px;
+  font-size:16px;
+}
+
+label{
+  display:block;
+  color:#9ba5b4;
+  font-size:12px;
+  margin:14px 0 7px;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+input[type=number],
+input[type=text],
+select{
+  width:100%;
+  padding:13px;
+  background:#090c11;
+  border:1px solid #2a313c;
+  border-radius:12px;
+  color:white;
+  outline:none;
+  font-size:14px;
+}
+
+input[type=range]{
+  width:100%;
+}
+
+.quality-line{
+  display:flex;
+  justify-content:space-between;
+  color:#9ba5b4;
+  font-size:12px;
+}
+
+.format-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+
+.format{
+  padding:12px 5px;
+  border:1px solid #2b333e;
+  background:#0b0e13;
+  color:#aab3c0;
+  border-radius:12px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.format.active{
+  border-color:#78f05a;
+  color:#8cff69;
+  background:#102013;
+}
+
+button{
+  border:0;
+  cursor:pointer;
+}
+
+.process{
+  width:100%;
+  padding:16px;
+  margin-top:18px;
+  border-radius:15px;
+  background:linear-gradient(135deg,#86f75f,#39df9b);
+  color:#061008;
+  font-weight:bold;
+  font-size:16px;
+}
+
+.process:disabled{
+  opacity:.35;
+}
+
+.result{
+  display:none;
+  margin-top:16px;
+  padding:18px;
+  border-radius:20px;
+  background:#10141a;
+  border:1px solid #263129;
+}
+
+.success{
+  color:#83f46a;
+  font-weight:bold;
+}
+
+.download{
+  width:100%;
+  padding:15px;
+  margin-top:14px;
+  border-radius:14px;
+  background:#f3f5f7;
+  color:#090b0f;
+  font-size:15px;
+  font-weight:bold;
+}
+
+.privacy{
+  margin:20px 0;
+  text-align:center;
+  font-size:11px;
+  color:#697381;
+  line-height:1.6;
+}
+
+canvas{
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="brand">
+    <div class="logo">IK</div>
+    <div>
+      <h1>ImageKit Pro</h1>
+      <div class="sub">IMAGE TOOLS • ECRIN LABS</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<label class="upload" for="fileInput">
+  <div class="upload-icon">🖼️</div>
+  <h2>Select an image</h2>
+  <p>JPG • PNG • WEBP</p>
+</label>
+
+<input id="fileInput" type="file" accept="image/*">
+
+<div class="preview-box" id="previewBox">
+  <img id="preview">
+  <div class="info">
+    <span id="dimensions"></span>
+    <span id="originalSize"></span>
+  </div>
+</div>
+
+
+<div class="card">
+<h3>📐 Resize</h3>
+
+<div class="row">
+
+<div>
+<label>Width</label>
+<input id="width" type="number" placeholder="Width">
+</div>
+
+<div>
+<label>Height</label>
+<input id="height" type="number" placeholder="Height">
+</div>
+
+</div>
+</div>
+
+
+<div class="card">
+
+<h3>🗜️ Compress</h3>
+
+<div class="quality-line">
+<span>Image quality</span>
+<span id="qualityValue">85%</span>
+</div>
+
+<input id="quality"
+       type="range"
+       min="10"
+       max="100"
+       value="85">
+
+</div>
+
+
+<div class="card">
+
+<h3>🔄 Convert Format</h3>
+
+<div class="format-grid">
+
+<button class="format active"
+        data-format="image/jpeg"
+        data-ext="jpg">
+JPG
+</button>
+
+<button class="format"
+        data-format="image/png"
+        data-ext="png">
+PNG
+</button>
+
+<button class="format"
+        data-format="image/webp"
+        data-ext="webp">
+WEBP
+</button>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>💧 Watermark</h3>
+
+<label>Watermark text (optional)</label>
+
+<input id="watermark"
+       type="text"
+       maxlength="60"
+       placeholder="Example: Ecrin Labs">
+
+</div>
+
+
+<button class="process"
+        id="process"
+        disabled>
+⚡ Process Image
+</button>
+
+
+<div class="result" id="result">
+
+<div class="success">
+✓ Image ready
+</div>
+
+<div class="info">
+<span id="newDimensions"></span>
+<span id="newSize"></span>
+</div>
+
+<button class="download"
+        id="download">
+↓ Download Image
+</button>
+
+</div>
+
+
+<div class="privacy">
+🔒 PRIVATE PROCESSING<br>
+Your image is processed directly on your device.<br>
+No image is uploaded to our servers.
+</div>
+
+</main>
+
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+
+const fileInput =
+document.getElementById("fileInput");
+
+const preview =
+document.getElementById("preview");
+
+const previewBox =
+document.getElementById("previewBox");
+
+const widthInput =
+document.getElementById("width");
+
+const heightInput =
+document.getElementById("height");
+
+const quality =
+document.getElementById("quality");
+
+const qualityValue =
+document.getElementById("qualityValue");
+
+const watermark =
+document.getElementById("watermark");
+
+const processButton =
+document.getElementById("process");
+
+const result =
+document.getElementById("result");
+
+const canvas =
+document.getElementById("canvas");
+
+const ctx =
+canvas.getContext("2d");
+
+let image = new Image();
+
+let originalFile;
+
+let outputBlob;
+
+let selectedFormat="image/jpeg";
+let selectedExtension="jpg";
+
+
+function readableSize(bytes){
+
+ if(bytes < 1024)
+ return bytes+" B";
+
+ if(bytes < 1024*1024)
+ return (bytes/1024).toFixed(1)+" KB";
+
+ return (bytes/(1024*1024)).toFixed(2)+" MB";
+
+}
+
+
+fileInput.addEventListener(
+"change",
+function(){
+
+ const file=this.files[0];
+
+ if(!file)return;
+
+ originalFile=file;
+
+ const reader=
+ new FileReader();
+
+ reader.onload=function(e){
+
+  image.onload=function(){
+
+   preview.src=e.target.result;
+
+   previewBox.style.display="block";
+
+   widthInput.value=image.naturalWidth;
+   heightInput.value=image.naturalHeight;
+
+   document.getElementById(
+   "dimensions"
+   ).textContent=
+   image.naturalWidth+
+   " × "+
+   image.naturalHeight;
+
+   document.getElementById(
+   "originalSize"
+   ).textContent=
+   readableSize(file.size);
+
+   processButton.disabled=false;
+
+  };
+
+  image.src=e.target.result;
+
+ };
+
+ reader.readAsDataURL(file);
+
+});
+
+
+quality.addEventListener(
+"input",
+function(){
+
+ qualityValue.textContent=
+ this.value+"%";
+
+});
+
+
+document.querySelectorAll(
+".format"
+).forEach(button=>{
+
+ button.addEventListener(
+ "click",
+ function(){
+
+  document.querySelectorAll(
+  ".format"
+  ).forEach(x=>
+  x.classList.remove("active")
+  );
+
+  this.classList.add("active");
+
+  selectedFormat=
+  this.dataset.format;
+
+  selectedExtension=
+  this.dataset.ext;
+
+ });
+
+});
+
+
+processButton.addEventListener(
+"click",
+function(){
+
+ if(!originalFile)return;
+
+ let w=
+ parseInt(widthInput.value);
+
+ let h=
+ parseInt(heightInput.value);
+
+ if(!w || w<1)
+ w=image.naturalWidth;
+
+ if(!h || h<1)
+ h=image.naturalHeight;
+
+ /*
+ Prevent gigantic canvas allocations
+ */
+ const MAX=8000;
+
+ if(w>MAX || h>MAX){
+
+  alert(
+  "Maximum output dimension is 8000 px."
+  );
+
+  return;
+
+ }
+
+ canvas.width=w;
+ canvas.height=h;
+
+ /*
+ White background for JPG
+ */
+
+ if(selectedFormat==="image/jpeg"){
+
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(
+  0,0,w,h
+  );
+
+ }
+
+ ctx.drawImage(
+ image,
+ 0,0,w,h
+ );
+
+ /*
+ Watermark
+ */
+
+ const text=
+ watermark.value.trim();
+
+ if(text){
+
+  const fontSize=
+  Math.max(
+  18,
+  Math.round(w*0.04)
+  );
+
+  ctx.font=
+  "bold "+fontSize+"px Arial";
+
+  ctx.textAlign="right";
+  ctx.textBaseline="bottom";
+
+  const padding=
+  Math.round(fontSize*.6);
+
+  ctx.lineWidth=
+  Math.max(2,fontSize*.12);
+
+  ctx.strokeStyle=
+  "rgba(0,0,0,.65)";
+
+  ctx.fillStyle=
+  "rgba(255,255,255,.9)";
+
+  ctx.strokeText(
+  text,
+  w-padding,
+  h-padding
+  );
+
+  ctx.fillText(
+  text,
+  w-padding,
+  h-padding
+  );
+
+ }
+
+ const q=
+ parseInt(quality.value)/100;
+
+ canvas.toBlob(
+ function(blob){
+
+  if(!blob){
+
+   alert(
+   "Image processing failed."
+   );
+
+   return;
+
+  }
+
+  outputBlob=blob;
+
+  document.getElementById(
+  "newDimensions"
+  ).textContent=
+  w+" × "+h;
+
+  document.getElementById(
+  "newSize"
+  ).textContent=
+  readableSize(blob.size);
+
+  result.style.display=
+  "block";
+
+  result.scrollIntoView({
+   behavior:"smooth"
+  });
+
+ },
+ selectedFormat,
+ q
+ );
+
+});
+
+
+document.getElementById(
+"download"
+).addEventListener(
+"click",
+function(){
+
+ if(!outputBlob)return;
+
+ const url=
+ URL.createObjectURL(outputBlob);
+
+ const a=
+ document.createElement("a");
+
+ a.href=url;
+
+ a.download=
+ "imagekit-pro-"+
+ Date.now()+
+ "."+
+ selectedExtension;
+
+ document.body.appendChild(a);
+
+ a.click();
+
+ a.remove();
+
+ setTimeout(
+ ()=>URL.revokeObjectURL(url),
+ 2000
+ );
+
+});
+
+</script>
+
+</body>
+  </html>
